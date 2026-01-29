@@ -1,0 +1,40 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # Step 1: Checkout Code
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # Step 2: Set up Python environment
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      # Step 3: CI - Continuous Integration (Testing)
+      - name: Run Tests (CI)
+        run: |
+          pip install pytest
+          pytest test_app.py
+        # If this step fails, the pipeline stops here!
+
+      # Step 4: Build the "Artifact"
+      - name: Generate Static Site
+        run: python app.py > index.html
+
+      # Step 5: CD - Continuous Deployment (Deploy to GitHub Pages)
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./
